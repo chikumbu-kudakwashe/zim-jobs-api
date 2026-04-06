@@ -1,0 +1,16 @@
+[project]
+name = "zimjobs-api"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.18.4",
+    "asyncpg>=0.31.0",
+    "fastapi[all]>=0.135.2",
+    "nest-asyncio>=1.6.0",
+    "psycopg2-binary>=2.9.11",
+    "pwdlib[argon2]>=0.3.0",
+    "routers>=0.1.2",
+    "sqlalchemy>=2.0.48",
+]
