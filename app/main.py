@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from app.api_routes.accounts import accounts_router
+from app.api_routes.auth import auth_router
 
 app = FastAPI(
     title="ZimJobs API — National Job Board",
@@ -30,6 +31,8 @@ app.include_router(
     accounts_router,
     prefix="/api/v1/accounts"
 )
+app.include_router(auth_router, prefix="/api/v1/auth")
+
 @app.get('/health/')
 def check_health():
     return {
