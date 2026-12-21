@@ -1,5 +1,8 @@
-from pydantic import BaseModel
+from datetime import datetime
 from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict
+
 
 class CompanyBase(BaseModel):
     name: str
@@ -7,26 +10,23 @@ class CompanyBase(BaseModel):
     province: str
     website: str | None = None
 
+
 class CompanyCreate(CompanyBase):
-    user_id: UUID
-    is_verified: bool = False
+    pass
+
+
+class CompanyUpdate(BaseModel):
+    name: str | None = None
+    industry: str | None = None
+    province: str | None = None
+    website: str | None = None
+
 
 class CompanyResponse(CompanyBase):
     id: UUID
     user_id: UUID
     is_verified: bool
+    created_at: datetime
+    updated_at: datetime
 
-    class Config:
-        orm_mode = True
-        json_schema_extra = {
-            "example": {
-                "id": "550e8400-e29b-41d4-a716-446655440000",
-                "user_id": "550e8400-e29b-41d4-a716-446655440000",
-                "name": "LazareX",
-                "industry": "Technology",
-                "province": "Hre",
-                "website": "https://www.lazarex.africa",
-                "is_verified": True
-            }
-        }
-
+    model_config = ConfigDict(from_attributes=True)

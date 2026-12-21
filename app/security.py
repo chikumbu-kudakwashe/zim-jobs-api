@@ -14,6 +14,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return password_hash.verify(plain_password, hashed_password)
 
 SECRET = settings.SECRET_KEY
+
 class AuthTokens:
     @staticmethod
     def create_token_pair(user_id: int):
@@ -51,7 +52,6 @@ class AuthTokens:
             if not user_id:
                 raise HTTPException(status_code=401, detail="Invalid token payload")
 
-            # Fixed the typo here: "access_token"
             return {"access_token": AuthTokens.create_access_token(user_id)}
             
         except jwt.ExpiredSignatureError:

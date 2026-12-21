@@ -91,70 +91,48 @@ This project provides a **fully documented REST API** that:
 ## 📂 Project Structure
 
 ```
-<!-- zimbabwe-jobs-api/
-│
-├── app/
-│   ├── main.py
-│   ├── api/
-│   ├── models/
-│   ├── schemas/
-│   ├── services/
-│   ├── core/
-│   └── db/
-│
-├── alembic/
-├── tests/
-├── requirements.txt
-├── .env
-└── README.md -->
+app/
+├── main.py          # FastAPI app + router registration
+├── config.py        # env settings
+├── database.py      # async engine / session
+├── dependencies.py  # auth + role dependencies
+├── security.py      # password hashing, JWT
+├── models/          # SQLAlchemy models
+├── schemas/         # Pydantic schemas
+└── api_routes/      # accounts, auth, candidates, companies, jobs, applications
+migrations/          # Alembic
+tests/               # pytest (HTTP-level, in-memory SQLite)
 ```
 
 ---
 
 ## ⚙️ Installation & Setup
 
-### 1. Clone the repo
-
 ```bash
 git clone https://github.com/chikumbu-kudakwashe/zim-jobs-api.git
 cd zim-jobs-api
+uv sync
 ```
 
-### 2. Create virtual environment
-
-```bash
-python -m venv venv or uv venv
-source venv/bin/activate   # Linux
-venv\Scripts\activate      # Windows
-```
-
-### 3. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Setup environment variables
-
-Create a `.env` file:
+Create a `.env` file (see `.env.example`):
 
 ```
 DATABASE_URL=postgresql://user:password@localhost/dbname
-SECRET_KEY=your_secret_key
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=60
+SECRET_KEY=a-long-random-string
+DEBUG=false
 ```
 
-### 5. Run migrations
+`SECRET_KEY` is required. A plain `postgresql://` URL is rewritten to use the asyncpg driver automatically.
 
 ```bash
-alembic upgrade head
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload
 ```
 
-### 6. Start the server
+Run the tests:
 
 ```bash
-uvicorn app.main:app --reload
+uv run pytest
 ```
 
 ---
@@ -178,31 +156,18 @@ https://zimbabwe-jobs-api.up.railway.app/docs
 
 ---
 
-## 🔑 Example Endpoints
+## 🔑 Endpoints (all under `/api/v1`)
 
-### Auth
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /auth/login`, `POST /auth/refresh` |
+| Accounts | `POST /accounts/create` (role: `candidate` or `company`), `GET /accounts/me` |
+| Candidates | `POST/GET/PUT /candidates/me` |
+| Companies | `POST/GET/PUT /companies/me`, `GET /companies/{id}` |
+| Jobs | `GET /jobs` (filters: `q, city, province, industry, job_type, salary_min, salary_max, limit, offset`), `POST /jobs`, `GET /jobs/mine`, `GET/PUT/DELETE /jobs/{id}`, `GET /jobs/{id}/applications` |
+| Applications | `POST /applications`, `GET /applications/me`, `PATCH /applications/{id}/status` |
 
-```
-POST /auth/register
-POST /auth/login
-```
-
-### Jobs
-
-```
-GET    /jobs
-POST   /jobs
-GET    /jobs/{id}
-PUT    /jobs/{id}
-DELETE /jobs/{id}
-```
-
-### Applications
-
-```
-POST /applications
-GET  /applications/me
-```
+Send `Authorization: Bearer <access_token>` on protected routes. Access tokens last 15 minutes; use the refresh token to get a new one.
 
 ---
 
